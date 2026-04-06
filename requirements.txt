@@ -1,0 +1,39 @@
+# VelaOS Python Dependencies
+# See agent-os/standards/tech-stack.md for package selection rationale.
+# No LangChain, LangGraph, CrewAI, or agent framework libraries.
+
+# LLM routing (model-agnostic, all providers via one interface)
+litellm>=1.40.0
+
+# Slack bot (Socket Mode — no public URL required)
+slack-bolt>=1.18.0
+
+# Async Postgres driver
+asyncpg>=0.29.0
+
+# pgvector Python client
+pgvector>=0.2.4
+
+# Local embeddings — BAAI/bge-small-en-v1.5, 384-dim, runs in-process
+fastembed>=0.3.0
+
+# BM25 keyword ranking for hybrid search
+rank-bm25>=0.2.2
+
+# Scheduler for heartbeats and AutoResearch triggers
+apscheduler>=3.10.0
+
+# Lightweight HTTP server for Mission Control endpoints
+aiohttp>=3.9.0
+
+# YAML config loading
+pyyaml>=6.0.1
+
+# .env file loading
+python-dotenv>=1.0.0
+
+# Git automation for AutoResearch auto-commit
+gitpython>=3.1.40
+
+# Standard library — no extra install needed:
+# asyncio, hashlib, json, logging, os, pathlib, re, datetime

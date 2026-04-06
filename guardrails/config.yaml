@@ -1,0 +1,87 @@
+# VelaOS Guardrails & Configuration
+# Edit this file to change models, thresholds, guardrails, and scheduler settings.
+# No model names or tunables should exist in Python source code.
+
+# ── Safety Defaults ───────────────────────────────────────────────────────────
+live_mode: false           # Set true ONLY for production trading
+use_testnet: true          # Route all trades to testnet when live_mode is false
+max_order_size_pct: 0      # Max order size as % of equity (0 = no live orders)
+
+# Actions always blocked regardless of approval or intent level
+blocked_actions:
+  - shell_exec
+  - delete_file
+
+# ── Model Roster ──────────────────────────────────────────────────────────────
+# Add, remove, or swap models here. No model names exist in Python source.
+# Any LiteLLM-supported provider string works (provider/model-name format).
+models:
+  default: "gemini/gemini-2.0-flash"          # Cost-efficient default
+  premium: "anthropic/claude-sonnet-4-5"      # Deep reasoning tasks
+  fast:    "gemini/gemini-2.0-flash"          # Heartbeat / lightweight tasks
+  autoresearch: "anthropic/claude-sonnet-4-5" # AutoResearch hypothesis loop
+
+  # ── Alternative providers (uncomment to use) ──────────────────────────────
+  # default: "openai/gpt-4o-mini"
+  # premium: "openai/gpt-4o"
+  # default: "groq/llama3-70b-8192"
+  # default: "ollama/llama3"             # Fully local, no API key needed
+
+# Routing rules: which model role to use for each task class
+routing:
+  simple_task_role: fast           # Summaries, quick Q&A, heartbeat messages
+  complex_task_role: premium       # Multi-step reasoning, code review, analysis
+  default_role: default            # Catch-all for unclassified tasks
+  autoresearch_role: autoresearch  # AutoResearch hypothesis generation
+
+# ── Intent Permissions ────────────────────────────────────────────────────────
+# Actions matching these lists are auto-classified without an LLM call.
+# Anything not listed falls back to LLM classification.
+intent_permissions:
+  read-only:
+    - search_web
+    - get_price
+    - read_file
+    - query_memory
+  low-risk-write:
+    - log_note
+    - update_skill
+    - write_lesson
+  medium-risk:
+    - send_message
+    - create_branch
+    - update_task
+  high-risk:
+    - execute_live_trade
+    - modify_config
+    - send_email
+  critical:
+    - shell_exec
+    - delete_file
+    - network_post_unlisted
+
+# ── Safer Substitutions ───────────────────────────────────────────────────────
+# When a high-risk action has a safer equivalent, substitute automatically.
+# Log every substitution with a guardrail incident ID.
+safer_substitutions:
+  live_trade: paper_trade
+  real_api_post: dry_run_log
+  file_write: tmp_file_write
+
+# ── Cost Limits (tokens per day) ─────────────────────────────────────────────
+cost_limits:
+  daily_soft: 50000    # Downgrade to 'fast' model role + post Slack warning
+  daily_hard: 100000   # Pause non-critical tasks + reject new tasks
+
+# ── Scheduler ─────────────────────────────────────────────────────────────────
+scheduler:
+  heartbeat_interval_minutes: 30    # How often to review open tasks and post update
+  autoresearch_interval_hours: 6    # How often to trigger the AutoResearch loop
+
+# ── Memory Health Thresholds ──────────────────────────────────────────────────
+# Evaluated by memory_monitor specialist on each heartbeat.
+memory_health:
+  contradiction_rate_warn: 0.10    # 10% — log warning to audit_log
+  contradiction_rate_alert: 0.20   # 20% — post Slack alert with summary
+  retrieval_miss_rate_warn: 0.15   # 15% — log warning to audit_log
+  retrieval_miss_rate_alert: 0.25  # 25% — post Slack alert with summary

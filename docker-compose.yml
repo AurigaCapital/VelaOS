@@ -1,0 +1,41 @@
+services:
+  # ── Postgres with pgvector ─────────────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: velaos
+      POSTGRES_USER: velaos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velaos -d velaos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"   # Expose locally for debugging; remove in production
+
+  # ── VelaOS Bot ────────────────────────────────────────────────────────────
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://velaos:${POSTGRES_PASSWORD}@postgres:5432/velaos
+    volumes:
+      # Hot-reload skills and guardrail config without rebuilding image
+      - ./skills:/app/skills
+      - ./guardrails:/app/guardrails
+      # Mount repo root for git auto-commit by AutoResearch loop
+      - .:/app/repo
+    working_dir: /app
+
+volumes:
+  postgres_data:

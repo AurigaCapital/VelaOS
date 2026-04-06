@@ -1,2 +1,20 @@
 # Agent OS Standards Index
 
+standards:
+  - file: tech-stack.md
+    description: Language, runtime, allowed packages, LiteLLM model routing rules, RAM budget. Reference when choosing dependencies or adding new libraries.
+
+  - file: architecture.md
+    description: Module responsibilities, data flow, Docker layout, LOC budget, configuration hierarchy. Reference when adding new modules or changing orchestration.
+
+  - file: code-style.md
+    description: Async patterns, naming conventions, error handling, logging format, import order, config access pattern. Reference for all Python files.
+
+  - file: memory-layer.md
+    description: Postgres schema (5 tables), hybrid search formula, embedding rules, write patterns. Reference when touching memory.py or any DB interaction.
+
+  - file: guardrails.md
+    description: Intent classification levels, safer substitutions, incident ID format, cost thresholds, human approval gates, trading safety defaults.
+
+  - file: skills-system.md
+    description: Skill file format, loading rules, specialist registry, output contract, reserved files (program.md, memory_monitor.md).
